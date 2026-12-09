@@ -34,8 +34,8 @@ jobs:
         admin: true
         tenant: duplo-tools
     - run: aws sts get-caller-identity
-  # Regression test for DUPLO-42822: duplo/install must work on the cimg/base 2026.x
-  # line, which moved to Ubuntu 24.04 and enforces PEP 668.
+  # duplo/install must work on the cimg/base 2026.x line, which moved to Ubuntu 24.04
+  # and enforces PEP 668.
   install_smoke_cimg_base_2026:
     docker:
     - image: cimg/base:2026.02

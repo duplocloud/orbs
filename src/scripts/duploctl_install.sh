@@ -24,7 +24,7 @@ fi
 pkg_install() {
   [ "$#" -eq 0 ] && return 0
   case "$PM" in
-    apt)    sudo apt-get update && sudo apt-get install -y "$@" ;;
+    apt)    sudo apt-get update || true; sudo apt-get install -y "$@" ;;
     apk)    sudo apk add --no-cache "$@" ;;
     dnf)    sudo dnf install -y "$@" ;;
     zypper) sudo zypper install -y "$@" ;;
@@ -39,7 +39,7 @@ pkg_for() {
     pip:apk)                    echo py3-pip ;;
     pip:apt|pip:dnf|pip:zypper) echo python3-pip ;;
     pipx:apt|pipx:dnf)          echo pipx ;;
-    pipx:apk)                   echo py3-pipx ;;
+    pipx:apk)                   echo pipx ;;
     pipx:zypper)                echo python3-pipx ;;
     jq:*)                       echo jq ;;
   esac
@@ -54,9 +54,12 @@ add_pkg() {
 packages=()
 needs python3 && add_pkg python3
 needs jq      && add_pkg jq
-needs pipx    && add_pkg pipx
 
 pkg_install "${packages[@]}"
+
+# Installed on its own so a distro without a pipx package falls through to the pip bootstrap.
+pipx_pkg="$(pkg_for pipx)"
+needs pipx && [ -n "$pipx_pkg" ] && { pkg_install "$pipx_pkg" || true; }
 
 # Fallback: bootstrap pipx via pip if the package manager didn't provide it
 # (older Alpine, minimal RHEL, etc.). --break-system-packages is the documented
