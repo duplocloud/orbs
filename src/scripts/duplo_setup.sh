@@ -12,6 +12,23 @@ PARAM_TENANT=$(circleci env subst "${PARAM_TENANT}")
 ADMIN_FLAG=""
 export DUPLO_TENANT=${PARAM_TENANT:-$DUPLO_TENANT}
 
+# identify CircleCI to DuploCloud (X-Duplo-CI) for this and later steps
+export DUPLO_CI=circleci
+echo "export DUPLO_CI=circleci" >> "$BASH_ENV"
+
+# The waf parameter names the env var holding the WAF secret. When it is not
+# DUPLO_WAF, point DUPLO_WAF at it. BASH_ENV gets a reference to the variable,
+# never the secret itself.
+if [[ -n "${PARAM_WAF:-}" && "$PARAM_WAF" != "DUPLO_WAF" ]]; then
+  if [[ ! "$PARAM_WAF" =~ ^[A-Za-z_][A-Za-z0-9_]*$ ]]; then
+    fail "waf must name an environment variable (got: $PARAM_WAF)"
+  fi
+  if [[ -n "${!PARAM_WAF:-}" ]]; then
+    export DUPLO_WAF="${!PARAM_WAF}"
+    echo "export DUPLO_WAF=\"\${${PARAM_WAF}}\"" >> "$BASH_ENV"
+  fi
+fi
+
 echo "Setting up Duplo environment in $DUPLO_TENANT"
 
 PORTAL_INFO="$(duploctl system info)"

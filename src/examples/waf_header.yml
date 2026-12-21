@@ -1,0 +1,29 @@
+description: >
+  Send your DuploCloud WAF secret with every duploctl request.
+# Provide a use-case based example for using this orb.
+# Everything in the `usage` section will be displayed in the orb registry.
+# Comments are not retained.
+usage:
+  version: 2.1
+  orbs:
+    duplo: duplocloud/orbs:1.0.0
+  jobs:
+    deploy:
+      executor:
+        name: duplo/duplo
+        cloud: aws
+      steps:
+      - duplo/install
+      - duplo/setup:
+          cloud: aws
+          tenant: dev01
+          waf: MY_DUPLO_WAF_SECRET
+      - duplo/update_image:
+          tenant: dev01
+          service: nginx-service-1
+          image: nginx:latest
+  workflows:
+    deploy-service:
+      jobs:
+      - deploy:
+          context: duplocloud

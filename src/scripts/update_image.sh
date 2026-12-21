@@ -1,5 +1,7 @@
 #!/bin/bash
 
+# identify CircleCI to DuploCloud (X-Duplo-CI)
+export DUPLO_CI=circleci
 export DUPLO_TENANT
 
 #Param substitution

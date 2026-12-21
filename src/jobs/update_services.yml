@@ -4,6 +4,10 @@ executor:
   name: duplo
   cloud: base
 parameters:
+  version:
+    description: The version of duploctl to install, or latest.
+    type: string
+    default: latest
   tenant:
     type: string
     description: The tenant to update the service in.
@@ -11,6 +15,8 @@ parameters:
     type: string
     description: Duplo service name and image parameters in JSON format.
 steps:
+- install:
+    version: <<parameters.version>>
 - update_services:
     services: <<parameters.services>>
     tenant: <<parameters.tenant>>

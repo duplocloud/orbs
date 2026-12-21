@@ -31,14 +31,19 @@ elif [ -x "$(command -v dnf)" ];     then sudo dnf install "${packagesNeeded[*]}
 elif [ -x "$(command -v zypper)" ];  then sudo zypper install "${packagesNeeded[*]}"
 else echo "FAILED TO INSTALL PACKAGE: Package manager not found. You must manually install: ${packagesNeeded[*]}">&2; fi
 
-if ! command -v duploctl &> /dev/null
-then
-    if [[ "$PARAM_VERSION" == "latest" ]]; then
-        pip install duplocloud-client
-    else
-        pip install "duplocloud-client==$PARAM_VERSION"
-    fi
-    echo "Successfully installed duploctl"
+# identify CircleCI to DuploCloud (X-Duplo-CI) for this and later steps
+export DUPLO_CI=circleci
+echo "export DUPLO_CI=circleci" >> "$BASH_ENV"
+
+# Images may ship an old duploctl, so make sure the requested version is
+# what runs: "latest" always upgrades, a pinned version installs on mismatch.
+INSTALLED_VERSION="$(pip show duplocloud-client 2>/dev/null | awk '/^Version:/ {print $2}')"
+if [[ "$PARAM_VERSION" == "latest" ]]; then
+    pip install --upgrade duplocloud-client
+    echo "duploctl is at the latest version"
+elif [[ "$INSTALLED_VERSION" != "$PARAM_VERSION" ]]; then
+    pip install "duplocloud-client==$PARAM_VERSION"
+    echo "Installed duploctl $PARAM_VERSION (was: ${INSTALLED_VERSION:-none})"
 fi
 
 echo "Current Duplocloud versions:"

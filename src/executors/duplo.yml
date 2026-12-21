@@ -17,3 +17,5 @@ parameters:
     type: string
 docker:
 - image: duplocloud/cimg-<<parameters.cloud>>:<<parameters.version>>
+environment:
+  DUPLO_CI: circleci

@@ -4,6 +4,10 @@ executor:
   name: duplo
   cloud: base
 parameters:
+  version:
+    description: The version of duploctl to install, or latest.
+    type: string
+    default: latest
   kind:
     description: The type of container system. (service, lambda, ecs, cronjob)
     type: enum
@@ -27,6 +31,8 @@ parameters:
     type: boolean
     default: false
 steps:
+- install:
+    version: <<parameters.version>>
 - update_image:
     kind: <<parameters.kind>>
     service: <<parameters.service>>

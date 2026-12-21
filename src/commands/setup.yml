@@ -26,6 +26,13 @@ parameters:
     description: Tenant for Duplocloud.
     type: string
     default: ''
+  waf:
+    description: >
+      Name of the environment variable holding your DuploCloud WAF secret,
+      sent as the X-Duplo-Waf header. Keep the secret in a context or project
+      environment variable.
+    type: env_var_name
+    default: DUPLO_WAF
 steps:
 - run:
     name: Duplocloud Context
@@ -35,4 +42,5 @@ steps:
       PARAM_CREDENTIALS: <<parameters.credentials>>
       PARAM_CLOUD: <<parameters.cloud>>
       PARAM_TENANT: <<parameters.tenant>>
+      PARAM_WAF: <<parameters.waf>>
     command: <<include(scripts/duplo_setup.sh)>>
