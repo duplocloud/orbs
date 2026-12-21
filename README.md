@@ -7,6 +7,14 @@
 
 Shared Duplocloud orb commands for quick and easy CI/CD with CircleCI. This orb is a collection of commands that can be used in any CircleCI configuration file. The commands are designed to be simple and easy to use, and to provide a consistent experience across all projects.
 
+## WAF Header
+
+Every duploctl call the orb makes identifies itself to DuploCloud. The orb sets `DUPLO_CI=circleci`, so each request carries `X-Duplo-CI: circleci` and `User-Agent: duploctl/<version>`. You don't set `DUPLO_CI` yourself.
+
+If your DuploCloud portal sits behind a WAF that only allows your pipelines through, set up the WAF value with DuploCloud. Then store it in a context or project environment variable named `DUPLO_WAF`, and every orb command picks it up on its own. If the secret lives under another name, point the `setup` command's `waf` parameter at that variable instead. duploctl sends the value as the `X-Duplo-Waf` header and never logs it.
+
+The `update_image` and `update_services` jobs now run `install` first, so they use current duploctl even on an older executor image. Pin a version with their `version` parameter, which defaults to `latest`.
+
 ---
 
 ## Resources
