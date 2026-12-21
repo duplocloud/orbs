@@ -37,7 +37,8 @@ echo "export DUPLO_CI=circleci" >> "$BASH_ENV"
 
 # Images may ship an old duploctl, so make sure the requested version is
 # what runs: "latest" always upgrades, a pinned version installs on mismatch.
-INSTALLED_VERSION="$(pip show duplocloud-client 2>/dev/null | awk '/^Version:/ {print $2}')"
+# pip show exits 1 when nothing is installed; tolerate it under -eo pipefail
+INSTALLED_VERSION="$( { pip show duplocloud-client 2>/dev/null || true; } | awk '/^Version:/ {print $2}')"
 if [[ "$PARAM_VERSION" == "latest" ]]; then
     pip install --upgrade duplocloud-client
     echo "duploctl is at the latest version"
